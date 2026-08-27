@@ -1,0 +1,2 @@
+Thay file này bằng birthday-1.jpg ... birthday-8.jpg để dùng ảnh thật.
+Website có placeholder tự động nếu ảnh chưa tồn tại.
