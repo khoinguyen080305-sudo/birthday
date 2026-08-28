@@ -16,9 +16,9 @@ const charSpeech = $("#charSpeech"), flyingWishContainer = $("#flyingWishContain
 // Default memory items
 const memories = [
   ["birthday-1.jpg", "Nhớ cái mặt thúi này quá 💕"],
-  ["birthday-2.jpg", "Muốn hun bx quá chừng à 🌟"],
-  ["birthday-3.jpg", "Nhớ bx quá đi thôi ✨"],
-  ["birthday-4.jpg", "Ước gì ở cạnh bx ngay bây giờ 💖"],
+  ["birthday-2.jpg", "Muốn hun cucdang quá chừng à 🌟"],
+  ["birthday-3.jpg", "Nhớ cucdang quá đi thôi ✨"],
+  ["birthday-4.jpg", "Ước gì ở cạnh cucdang ngay bây giờ 💖"],
   ["birthday-5.jpg", "Cute quá vậy con 🌸"],
   ["birthday-6.jpg", "Nhớ bà cụ non này quá 🍀"],
   ["birthday-7.jpg", "Thấy cưng quá con 🥰"],
@@ -287,7 +287,7 @@ function launchFlyingWishAnimation(wishText) {
 
 // Show Toast Notification
 function showToast(msg) {
-  toastMessage.textContent = msg || "Điều ước của bx đã được gửi thành công! ✨";
+  toastMessage.textContent = msg || "Điều ước của cucdang đã được gửi thành công! ✨";
   toast.classList.add("show");
   setTimeout(() => toast.classList.remove("show"), 4000);
 }
@@ -296,7 +296,7 @@ function showToast(msg) {
 function blowCandle() {
   const wishText = (customWishInput && customWishInput.value.trim()) 
     ? customWishInput.value.trim() 
-    : "Mong rằng tuổi mới sẽ mang đến cho bx thật nhiều hạnh phúc và niềm vui!";
+    : "Mong rằng tuổi mới sẽ mang đến cho cucdang thật nhiều hạnh phúc và niềm vui!";
 
   // Save wish to history
   const newWishObj = { id: Date.now(), text: wishText, time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) };
@@ -305,7 +305,7 @@ function blowCandle() {
   updateWishListUI();
 
   // 1. Toast Notification
-  showToast("✨ Điều ước của bx đã được gửi thành công! ✨");
+  showToast("✨ Điều ước của cucdang đã được gửi thành công! ✨");
 
   // 2. Extinguish candle flames & Smoke
   const flames = document.querySelectorAll(".flame");
