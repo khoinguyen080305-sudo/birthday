@@ -1,82 +1,342 @@
 // Helper selector
 const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
 
 // DOM Elements
 const intro = $("#intro"), experience = $("#experience"), openBtn = $("#openBtn"), wishBtn = $("#wishBtn");
-const heroTitle = $("#heroTitle"), heroSubtitle = $("#heroSubtitle"), heroSmall = $("#heroSmall");
-const toast = $("#toast"), toastMessage = $("#toastMessage"), flash = $("#flash"), confetti = $("#confetti");
+const heroName = $("#heroName"), heroQuote = $("#heroQuote");
+const toast = $("#toast"), toastMessage = $("#toastMessage"), flash = $("#flash");
 const themeBtn = $("#themeBtn"), musicBtn = $("#musicBtn"), audio = $("#birthdayAudio");
 const memoryOrbit = $("#memoryOrbit"), modal = $("#modal"), modalImage = $("#modalImage"), modalCaption = $("#modalCaption");
 const modalClose = $("#modalClose"), prevBtn = $("#prevBtn"), nextBtn = $("#nextBtn");
-const sceneContainer = $("#sceneContainer"), customWishInput = $("#customWishInput"), clearWishBtn = $("#clearWishBtn");
+const customWishInput = $("#customWishInput"), clearWishBtn = $("#clearWishBtn");
 const wishListBtn = $("#wishListBtn"), wishListModal = $("#wishListModal"), wishModalClose = $("#wishModalClose");
 const wishListContainer = $("#wishListContainer"), clearAllWishesBtn = $("#clearAllWishesBtn");
-const charSpeech = $("#charSpeech"), flyingWishContainer = $("#flyingWishContainer");
+const fortuneBtn = $("#fortuneBtn"), fortuneModal = $("#fortuneModal"), fortuneClose = $("#fortuneClose");
+const fortuneGrid = $("#fortuneGrid"), fortuneResultText = $("#fortuneResultText");
+const rabbitContainer = $("#rabbitContainer"), rabbitSpeech = $("#rabbitSpeech");
 
-// Default memory items
+// Memory Gallery List
 const memories = [
-  ["birthday-1.jpg", "Nhớ cái mặt thúi này quá 💕"],
-  ["birthday-2.jpg", "Muốn hun cucdang quá chừng à 🌟"],
-  ["birthday-3.jpg", "Nhớ cucdang quá đi thôi ✨"],
-  ["birthday-4.jpg", "Ước gì ở cạnh cucdang ngay bây giờ 💖"],
-  ["birthday-5.jpg", "Cute quá vậy con 🌸"],
-  ["birthday-6.jpg", "Nhớ bà cụ non này quá 🍀"],
-  ["birthday-7.jpg", "Thấy cưng quá con 🥰"],
-  ["birthday-8.jpg", "Hun con nha 👑"]
+  ["birthday-1.jpg", "Cucdang tuổi 21 thật rạng rỡ 💖"],
+  ["birthday-2.jpg", "Cucdang thật xinh đẹp và đáng yêu quá đi 🌕"],
+  ["birthday-3.jpg", "Cucdang hãy luôn tươi cười như vậy nhé ✨"],
+  ["birthday-4.jpg", "Cucdang thấy cưng quá 🌸"],
+  ["birthday-5.jpg", "Cute quá đi Cucdang 👑"],
+  ["birthday-6.jpg", "Cucdang là bà cụ non mới nở 🍀"],
+  ["birthday-7.jpg", "Mãi luôn vui vẻ và bình an Cucdang nhé 🥰"],
+  ["birthday-8.jpg", "Hun mín 😚 Chúc mừng sinh nhật Cucdang! 🎉"]
 ];
 
-// Local wishes log
-let wishHistory = JSON.parse(localStorage.getItem("vipBirthdayWishes") || "[]");
+// Local wishes storage
+let wishHistory = JSON.parse(localStorage.getItem("thuyVyLunarBirthdayWishes") || "[]");
 
-// Generate Stars
-function makeStars() {
-  const s = $("#stars");
-  if (!s) return;
-  const frag = document.createDocumentFragment();
-  for (let i = 0; i < 35; i++) {
-    const x = document.createElement("span");
-    x.style.cssText = `position:absolute;left:${Math.random()*100}%;top:${Math.random()*100}%;width:${1+Math.random()*3}px;height:${1+Math.random()*3}px;border-radius:50%;background:#fff;opacity:${0.25+Math.random()*0.7};box-shadow:0 0 10px #fff;animation:twinkle ${1.5+Math.random()*3}s ease-in-out infinite alternate`;
-    frag.appendChild(x);
+// ----------------------------------------------------
+// 1. STARFIELD & METEOR CANVAS ENGINE
+// ----------------------------------------------------
+const starCanvas = $("#starfieldCanvas");
+const sCtx = starCanvas ? starCanvas.getContext("2d") : null;
+let stars = [], meteors = [];
+
+function resizeStarfield() {
+  if (!starCanvas) return;
+  starCanvas.width = window.innerWidth;
+  starCanvas.height = window.innerHeight;
+  initStars();
+}
+
+function initStars() {
+  stars = Array.from({ length: Math.min(120, Math.floor(window.innerWidth / 10)) }, () => ({
+    x: Math.random() * starCanvas.width,
+    y: Math.random() * starCanvas.height,
+    r: Math.random() * 1.8 + 0.4,
+    alpha: Math.random() * 0.8 + 0.2,
+    speed: Math.random() * 0.02 + 0.005
+  }));
+}
+
+function spawnMeteor() {
+  if (Math.random() < 0.02) {
+    meteors.push({
+      x: Math.random() * starCanvas.width,
+      y: Math.random() * (starCanvas.height * 0.4),
+      length: Math.random() * 80 + 40,
+      speed: Math.random() * 10 + 6,
+      alpha: 1
+    });
   }
-  s.appendChild(frag);
 }
 
-// Generate Floating Balloons
-function makeBalloons() {
-  const b = $("#balloons");
-  if (!b) return;
-  const colors = ["#ff7ebb", "#a478ff", "#ffdf73", "#60c5ff", "#ff9e9e"];
-  colors.forEach((c, i) => {
-    const el = document.createElement("i");
-    el.style.cssText = `position:absolute;left:${6 + i * 20}%;bottom:-100px;width:44px;height:56px;border-radius:50% 50% 45% 45%;background:${c};opacity:.18;filter:blur(.2px);box-shadow:inset -7px -8px 10px rgba(0,0,0,.15);animation:balloonFloat ${12 + i * 2}s ${i * 0.9}s linear infinite`;
-    b.appendChild(el);
+function drawStarfield() {
+  if (!sCtx) return;
+  sCtx.clearRect(0, 0, starCanvas.width, starCanvas.height);
+
+  // Draw Stars
+  stars.forEach(s => {
+    s.alpha += s.speed;
+    if (s.alpha > 1 || s.alpha < 0.2) s.speed = -s.speed;
+
+    sCtx.beginPath();
+    sCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    sCtx.fillStyle = `rgba(255, 245, 220, ${s.alpha})`;
+    sCtx.fill();
   });
+
+  // Draw Shooting Stars / Meteors
+  spawnMeteor();
+  for (let i = meteors.length - 1; i >= 0; i--) {
+    const m = meteors[i];
+    m.x += m.speed;
+    m.y += m.speed * 0.6;
+    m.alpha -= 0.015;
+
+    const grad = sCtx.createLinearGradient(m.x, m.y, m.x - m.length, m.y - m.length * 0.6);
+    grad.addColorStop(0, `rgba(255, 225, 160, ${m.alpha})`);
+    grad.addColorStop(1, 'rgba(255, 225, 160, 0)');
+
+    sCtx.beginPath();
+    sCtx.moveTo(m.x, m.y);
+    sCtx.lineTo(m.x - m.length, m.y - m.length * 0.6);
+    sCtx.strokeStyle = grad;
+    sCtx.lineWidth = 2;
+    sCtx.stroke();
+
+    if (m.alpha <= 0 || m.x > starCanvas.width || m.y > starCanvas.height) {
+      meteors.splice(i, 1);
+    }
+  }
+
+  requestAnimationFrame(drawStarfield);
+}
+window.addEventListener("resize", resizeStarfield);
+resizeStarfield();
+drawStarfield();
+
+
+// ----------------------------------------------------
+// 2. FLOATING SKY LANTERN CANVAS SYSTEM
+// ----------------------------------------------------
+const lanternCanvas = $("#lanternCanvas");
+const lCtx = lanternCanvas ? lanternCanvas.getContext("2d") : null;
+let lanterns = [];
+
+function resizeLanterns() {
+  if (!lanternCanvas) return;
+  lanternCanvas.width = window.innerWidth;
+  lanternCanvas.height = window.innerHeight;
 }
 
-// Generate 360-Degree Spinning Memory Orbit Elements
+class SkyLantern {
+  constructor(text = "", isWish = false) {
+    this.x = isWish ? window.innerWidth / 2 : Math.random() * window.innerWidth;
+    this.y = isWish ? window.innerHeight - 80 : window.innerHeight + Math.random() * 200;
+    this.width = isWish ? 42 : Math.random() * 16 + 22;
+    this.height = this.width * 1.35;
+    this.speedY = isWish ? Math.random() * 1.5 + 2.2 : Math.random() * 0.8 + 0.5;
+    this.swaySpeed = Math.random() * 0.03 + 0.01;
+    this.swayAmount = Math.random() * 1.5 + 0.5;
+    this.angle = Math.random() * Math.PI * 2;
+    this.text = text;
+    this.isWish = isWish;
+    this.alpha = 1;
+  }
+
+  update() {
+    this.y -= this.speedY;
+    this.angle += this.swaySpeed;
+    this.x += Math.sin(this.angle) * this.swayAmount;
+    if (!this.isWish && this.y < -100) {
+      this.y = window.innerHeight + 100;
+      this.x = Math.random() * window.innerWidth;
+    }
+  }
+
+  draw(ctx) {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, this.alpha);
+
+    // Lantern Glow
+    const glow = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.width * 1.8);
+    glow.addColorStop(0, 'rgba(255, 213, 107, 0.8)');
+    glow.addColorStop(0.5, 'rgba(255, 122, 162, 0.3)');
+    glow.addColorStop(1, 'rgba(255, 122, 162, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.width * 1.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Lantern Body Shape
+    ctx.beginPath();
+    ctx.moveTo(this.x - this.width / 2, this.y - this.height / 2);
+    ctx.quadraticCurveTo(this.x, this.y - this.height / 2 - 8, this.x + this.width / 2, this.y - this.height / 2);
+    ctx.lineTo(this.x + this.width * 0.4, this.y + this.height / 2);
+    ctx.quadraticCurveTo(this.x, this.y + this.height / 2 + 5, this.x - this.width * 0.4, this.y + this.height / 2);
+    ctx.closePath();
+
+    const grad = ctx.createLinearGradient(this.x, this.y - this.height / 2, this.x, this.y + this.height / 2);
+    grad.addColorStop(0, '#ffe8a3');
+    grad.addColorStop(0.4, '#ff9ebb');
+    grad.addColorStop(1, '#9d4edd');
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Inner Flame Core
+    ctx.beginPath();
+    ctx.arc(this.x, this.y + this.height * 0.3, this.width * 0.18, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = '#ffe8a3';
+    ctx.fill();
+
+    // Wish Text Tag
+    if (this.text) {
+      ctx.font = '600 13px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.shadowBlur = 8;
+      ctx.shadowColor = '#000000';
+      ctx.fillText(`✨ ${this.text} ✨`, this.x, this.y - this.height / 2 - 12);
+    }
+
+    ctx.restore();
+  }
+}
+
+function initAmbientLanterns() {
+  lanterns = Array.from({ length: 18 }, () => new SkyLantern());
+}
+
+function animateLanterns() {
+  if (!lCtx) return;
+  lCtx.clearRect(0, 0, lanternCanvas.width, lanternCanvas.height);
+
+  for (let i = lanterns.length - 1; i >= 0; i--) {
+    const l = lanterns[i];
+    l.update();
+    l.draw(lCtx);
+    if (l.isWish && l.y < -150) {
+      lanterns.splice(i, 1);
+    }
+  }
+  requestAnimationFrame(animateLanterns);
+}
+window.addEventListener("resize", resizeLanterns);
+resizeLanterns();
+initAmbientLanterns();
+animateLanterns();
+
+
+// ----------------------------------------------------
+// 3. FIREWORKS ENGINE
+// ----------------------------------------------------
+const fwCanvas = $("#fireworksCanvas");
+const fwCtx = fwCanvas ? fwCanvas.getContext("2d") : null;
+let fireworks = [];
+
+function resizeFireworks() {
+  if (!fwCanvas) return;
+  fwCanvas.width = window.innerWidth;
+  fwCanvas.height = window.innerHeight;
+}
+
+class FireworkParticle {
+  constructor(x, y, color) {
+    this.x = x;
+    this.y = y;
+    this.color = color;
+    const angle = Math.random() * Math.PI * 2;
+    const speed = Math.random() * 7 + 2;
+    this.vx = Math.cos(angle) * speed;
+    this.vy = Math.sin(angle) * speed;
+    this.alpha = 1;
+    this.decay = Math.random() * 0.02 + 0.015;
+    this.gravity = 0.08;
+    this.radius = Math.random() * 2.5 + 1.2;
+  }
+  update() {
+    this.vx *= 0.97;
+    this.vy *= 0.97;
+    this.vy += this.gravity;
+    this.x += this.vx;
+    this.y += this.vy;
+    this.alpha -= this.decay;
+  }
+  draw(ctx) {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, this.alpha);
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+    ctx.fillStyle = this.color;
+    ctx.shadowBlur = 10;
+    ctx.shadowColor = this.color;
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+function launchExplosion(cx, cy) {
+  const colors = ["#ffd56b", "#ff9ebb", "#9d4edd", "#72efdd", "#ffffff"];
+  const color = colors[Math.floor(Math.random() * colors.length)];
+  for (let i = 0; i < 50; i++) {
+    fireworks.push(new FireworkParticle(cx, cy, color));
+  }
+}
+
+function animateFireworks() {
+  if (!fwCtx) return;
+  fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+
+  for (let i = fireworks.length - 1; i >= 0; i--) {
+    const p = fireworks[i];
+    p.update();
+    p.draw(fwCtx);
+    if (p.alpha <= 0) fireworks.splice(i, 1);
+  }
+  if (fireworks.length > 0) requestAnimationFrame(animateFireworks);
+}
+
+function triggerFireworksShow(durationMs = 3500) {
+  const interval = setInterval(() => {
+    const rx = Math.random() * (fwCanvas.width * 0.8) + (fwCanvas.width * 0.1);
+    const ry = Math.random() * (fwCanvas.height * 0.45) + (fwCanvas.height * 0.05);
+    launchExplosion(rx, ry);
+    animateFireworks();
+  }, 280);
+
+  setTimeout(() => clearInterval(interval), durationMs);
+}
+window.addEventListener("resize", resizeFireworks);
+resizeFireworks();
+
+
+// ----------------------------------------------------
+// 4. ORBITING MEMORY GALLERY
+// ----------------------------------------------------
 function makeMemories() {
   if (!memoryOrbit) return;
   memoryOrbit.innerHTML = "";
-  const radiusX = Math.min(innerWidth * 0.42, 390);
-  const radiusY = Math.min(innerHeight * 0.18, 140); // Flatter 3D vertical depth to avoid overlapping text & controls
+  const radiusX = Math.min(innerWidth * 0.42, 380);
+  const radiusY = Math.min(innerHeight * 0.16, 120);
+
   memories.forEach((m, i) => {
-    const el = document.createElement("button");
-    el.className = "memory";
+    const el = document.createElement("div");
+    el.className = "memory-card";
     const angle = (i / memories.length) * Math.PI * 2;
     el.style.left = `calc(50% + ${Math.cos(angle) * radiusX}px)`;
     el.style.top = `calc(50% + ${Math.sin(angle) * radiusY}px)`;
+    el.style.animationDelay = `${(i * 0.55).toFixed(2)}s`;
+    el.style.animationDuration = `${3.8 + (i % 3) * 0.5}s`;
     el.innerHTML = `<img src="assets/images/${m[0]}" alt="${m[1]}" onerror="this.src='data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svgPlaceholder(i))}'">`;
-    el.dataset.index = i;
     el.addEventListener("click", () => openModal(i));
     memoryOrbit.appendChild(el);
   });
 }
 
 function svgPlaceholder(i) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="500" height="650"><defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#ff7ebb"/><stop offset="1" stop-color="#a478ff"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><text x="50%" y="48%" text-anchor="middle" fill="white" font-size="34" font-family="sans-serif">Kỷ niệm ${i+1}</text><text x="50%" y="55%" text-anchor="middle" fill="white" font-size="18" font-family="sans-serif">Happy Birthday</text></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="520"><defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#ffd56b"/><stop offset="1" stop-color="#9d4edd"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><text x="50%" y="48%" text-anchor="middle" fill="white" font-size="28" font-family="sans-serif">Cucdang ✨ ${i+1}</text><text x="50%" y="56%" text-anchor="middle" fill="white" font-size="16" font-family="sans-serif">18-09-2005</text></svg>`;
 }
 
-// Memory Modal Controls
+// Lightbox Controls
 let currentMemoryIndex = 0;
 function openModal(i) {
   currentMemoryIndex = i;
@@ -99,7 +359,63 @@ if (prevBtn) prevBtn.onclick = () => moveModal(-1);
 if (nextBtn) nextBtn.onclick = () => moveModal(1);
 if (modal) modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
 
-// Wish Input Controls
+
+// ----------------------------------------------------
+// 5. CANDLE BLOW & SKY LANTERN WISH RELEASE
+// ----------------------------------------------------
+function showToast(msg) {
+  if (!toastMessage) return;
+  toastMessage.textContent = msg;
+  toast.classList.add("show");
+  setTimeout(() => toast.classList.remove("show"), 4000);
+}
+
+function blowCandleAndReleaseWish() {
+  const wishText = (customWishInput && customWishInput.value.trim()) 
+    ? customWishInput.value.trim() 
+    : "Mong tuổi 21 sẽ mang lại cho Cucdang ngập tràn may mắn, niềm vui và thành công!";
+
+  // Save wish to local storage
+  const wishObj = {
+    id: Date.now(),
+    text: wishText,
+    time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+  };
+  wishHistory.unshift(wishObj);
+  localStorage.setItem("thuyVyLunarBirthdayWishes", JSON.stringify(wishHistory));
+  updateWishListUI();
+
+  // 1. Toast Notification
+  showToast("✨ Điều ước của Cucdang đã được thả bay lên Hằng Nga! 🏮");
+
+  // 2. Extinguish candle flames & Smoke
+  const flames = $$(".flame");
+  const smoke = $("#smoke");
+  flames.forEach(f => {
+    f.style.opacity = "0";
+    f.style.transform = "translateX(-50%) scale(0.2)";
+  });
+  if (smoke) smoke.style.opacity = "1";
+
+  // 3. Release Floating Sky Lantern
+  lanterns.push(new SkyLantern(wishText, true));
+
+  // 4. Fireworks celebration show
+  triggerFireworksShow(4000);
+
+  // 5. Jade Rabbit reaction
+  if (rabbitSpeech) {
+    rabbitSpeech.textContent = "Điều ước đã bay tới ánh trăng rồi nè! 🏮✨";
+    rabbitSpeech.classList.add("show");
+  }
+
+  // Update Hero Quote
+  setTimeout(() => {
+    if (heroQuote) heroQuote.textContent = `"${wishText}" ✨`;
+  }, 1200);
+}
+
+if (wishBtn) wishBtn.onclick = blowCandleAndReleaseWish;
 if (clearWishBtn) {
   clearWishBtn.onclick = () => {
     customWishInput.value = "";
@@ -108,273 +424,81 @@ if (clearWishBtn) {
 }
 if (customWishInput) {
   customWishInput.addEventListener("keydown", e => {
-    if (e.key === "Enter") blowCandle();
+    if (e.key === "Enter") blowCandleAndReleaseWish();
   });
 }
 
-// Confetti burst
-function burstConfetti() {
-  confetti.innerHTML = "";
-  const frag = document.createDocumentFragment();
-  const colors = ["#ff7ebb", "#a478ff", "#ffdf73", "#ffffff", "#60c5ff", "#ff5e98"];
-  for (let i = 0; i < 140; i++) {
-    const p = document.createElement("i");
-    p.className = "confetti-piece";
-    p.style.background = colors[i % colors.length];
-    p.style.left = `${Math.random() * 100}%`;
-    p.style.setProperty("--x", `${(Math.random() - 0.5) * 350}px`);
-    p.style.setProperty("--r", `${Math.random() * 1000 - 500}deg`);
-    p.style.animationDelay = `${Math.random() * 0.7}s`;
-    p.style.transform = `rotate(${Math.random() * 360}deg)`;
-    frag.appendChild(p);
-  }
-  confetti.appendChild(frag);
-  setTimeout(() => confetti.innerHTML = "", 4800);
-}
 
-// Advanced HTML5 Canvas Fireworks Engine
-const fwCanvas = $("#fireworksCanvas");
-const fwCtx = fwCanvas ? fwCanvas.getContext("2d") : null;
-let fireworksParticles = [];
-let isFireworksActive = false;
+// ----------------------------------------------------
+// 6. FORTUNE CARDS DRAW (GIEO QUẺ TRĂNG RẰM)
+// ----------------------------------------------------
+const fortunes = [
+  "🌸 Quẻ Thỏ Ngọc: Nhan sắc rực rỡ, luôn được mọi người yêu thương trân trọng!",
+  "🌕 Quẻ Trăng Rằm: Mọi ước mơ tuổi 21 đều trọn vẹn và thành công viên mãn!",
+  "💫 Quẻ Sao Băng: May mắn ngập tràn, tài lộc hanh thông và nhiều cơ hội lớn!",
+  "🏮 Quẻ Hoa Đăng: Tâm hồn an yên, bình an và ngập tràn nụ cười hạnh phúc!"
+];
 
-function resizeFwCanvas() {
-  if (!fwCanvas) return;
-  fwCanvas.width = window.innerWidth;
-  fwCanvas.height = window.innerHeight;
-}
-window.addEventListener("resize", resizeFwCanvas);
-resizeFwCanvas();
-
-class FireworkParticle {
-  constructor(x, y, color) {
-    this.x = x;
-    this.y = y;
-    this.color = color;
-    const angle = Math.random() * Math.PI * 2;
-    const speed = Math.random() * 7 + 2;
-    this.vx = Math.cos(angle) * speed;
-    this.vy = Math.sin(angle) * speed;
-    this.alpha = 1;
-    this.decay = Math.random() * 0.02 + 0.015;
-    this.gravity = 0.08;
-    this.radius = Math.random() * 2.5 + 1;
-  }
-  update() {
-    this.vx *= 0.98;
-    this.vy *= 0.98;
-    this.vy += this.gravity;
-    this.x += this.vx;
-    this.y += this.vy;
-    this.alpha -= this.decay;
-  }
-  draw(ctx) {
-    ctx.save();
-    ctx.globalAlpha = Math.max(0, this.alpha);
-    ctx.beginPath();
-    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-    ctx.fillStyle = this.color;
-    ctx.shadowBlur = 10;
-    ctx.shadowColor = this.color;
-    ctx.fill();
-    ctx.restore();
-  }
-}
-
-function launchFireworksExplosion(cx, cy) {
-  const colors = ["#ff7ebb", "#ffd700", "#a478ff", "#60c5ff", "#ffffff", "#ff4d8d"];
-  const color = colors[Math.floor(Math.random() * colors.length)];
-  for (let i = 0; i < 45; i++) {
-    fireworksParticles.push(new FireworkParticle(cx, cy, color));
-  }
-}
-
-function animateFireworks() {
-  if (!fwCtx) return;
-  fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
-
-  for (let i = fireworksParticles.length - 1; i >= 0; i--) {
-    const p = fireworksParticles[i];
-    p.update();
-    p.draw(fwCtx);
-    if (p.alpha <= 0) {
-      fireworksParticles.splice(i, 1);
-    }
-  }
-
-  if (isFireworksActive || fireworksParticles.length > 0) {
-    requestAnimationFrame(animateFireworks);
-  }
-}
-
-function startFireworksShow(durationMs = 4000) {
-  isFireworksActive = true;
-  animateFireworks();
-
-  const interval = setInterval(() => {
-    const rx = Math.random() * (fwCanvas.width * 0.8) + (fwCanvas.width * 0.1);
-    const ry = Math.random() * (fwCanvas.height * 0.4) + (fwCanvas.height * 0.05);
-    launchFireworksExplosion(rx, ry);
-  }, 260);
-
-  setTimeout(() => {
-    clearInterval(interval);
-    isFireworksActive = false;
-  }, durationMs);
-}
-
-// Sparkle Burst
-function sparkleBurst() {
-  const wrap = $("#sparkles");
-  if (!wrap) return;
-  for (let i = 0; i < 40; i++) {
-    const s = document.createElement("i");
-    s.textContent = "✦";
-    s.style.cssText = `position:absolute;left:50%;top:35%;color:#fff;font-size:${10+Math.random()*16}px;--x:${(Math.random()-.5)*550}px;--y:${(Math.random()-.5)*450}px;animation:burst .9s ease-out forwards;opacity:.9`;
-    wrap.appendChild(s);
-    setTimeout(() => s.remove(), 1000);
-  }
-}
-
-// Floating Heart Particles around Hugging Couple
-function spawnCoupleHearts() {
-  const container = $("#heartBubbles");
-  if (!container) return;
-  container.innerHTML = "";
-  const hearts = ["💖", "💕", "✨", "💗", "🌸", "🥰"];
-  for (let i = 0; i < 10; i++) {
-    const h = document.createElement("span");
-    h.textContent = hearts[i % hearts.length];
-    h.style.cssText = `position:absolute;left:${15 + Math.random() * 70}%;top:${20 + Math.random() * 50}%;font-size:${14 + Math.random() * 16}px;animation:heartFloat 1.8s ease-out forwards;animation-delay:${i * 0.12}s`;
-    container.appendChild(h);
-    setTimeout(() => h.remove(), 2800);
-  }
-}
-
-// Boy Hugs Girl Scene Trigger
-function triggerBoyHugGirlScene() {
-  sceneContainer.classList.add("hugged");
-  spawnCoupleHearts();
-  if (charSpeech) charSpeech.classList.add("show");
-}
-
-// Fly Wish Up & Camera Tracking Effect
-function launchFlyingWishAnimation(wishText) {
-  if (!flyingWishContainer) return;
-  flyingWishContainer.innerHTML = "";
-
-  // Create flying wish bubble
-  const wishBubble = document.createElement("div");
-  wishBubble.className = "flying-wish-bubble";
-  wishBubble.textContent = `✨ ${wishText} ✨`;
-  flyingWishContainer.appendChild(wishBubble);
-
-  // Trigger camera pan-up effect
-  experience.classList.add("camera-pan-up");
-
-  // As the wish approaches the top stars (~3.2s)
-  setTimeout(() => {
-    sparkleBurst();
-    startFireworksShow(4000);
-  }, 2800);
-
-  // Return camera smoothly after wish ascends into the sky
-  setTimeout(() => {
-    experience.classList.remove("camera-pan-up");
-    wishBubble.remove();
-  }, 4200);
-}
-
-// Show Toast Notification
-function showToast(msg) {
-  toastMessage.textContent = msg || "Điều ước của cucdang đã được gửi thành công! ✨";
-  toast.classList.add("show");
-  setTimeout(() => toast.classList.remove("show"), 4000);
-}
-
-// Main "Make a Wish" Handler
-function blowCandle() {
-  const wishText = (customWishInput && customWishInput.value.trim()) 
-    ? customWishInput.value.trim() 
-    : "Mong rằng tuổi mới sẽ mang đến cho cucdang thật nhiều hạnh phúc và niềm vui!";
-
-  // Save wish to history
-  const newWishObj = { id: Date.now(), text: wishText, time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) };
-  wishHistory.unshift(newWishObj);
-  localStorage.setItem("vipBirthdayWishes", JSON.stringify(wishHistory));
-  updateWishListUI();
-
-  // 1. Toast Notification
-  showToast("✨ Điều ước của cucdang đã được gửi thành công! ✨");
-
-  // 2. Extinguish candle flames & Smoke
-  const flames = document.querySelectorAll(".flame");
-  const smoke = $("#smoke");
-  flames.forEach(f => {
-    f.style.animation = "flame 0.08s ease-in-out infinite";
+if (fortuneGrid) {
+  const fCards = $$(".f-card");
+  fCards.forEach((card, idx) => {
+    card.onclick = () => {
+      fCards.forEach(c => c.classList.remove("flipped"));
+      card.classList.add("flipped");
+      launchExplosion(window.innerWidth / 2, window.innerHeight / 2);
+      animateFireworks();
+      if (fortuneResultText) fortuneResultText.textContent = fortunes[idx];
+    };
   });
-
-  setTimeout(() => {
-    flames.forEach(f => {
-      f.style.opacity = "0";
-      f.style.transform = "translateX(-50%) scale(0.2)";
-    });
-  }, 400);
-
-  setTimeout(() => {
-    if (smoke) smoke.style.opacity = "1";
-  }, 450);
-
-  // 3. Launch Wish Flying Up + Camera Tracking Effect!
-  launchFlyingWishAnimation(wishText);
-
-  // 4. Male Character Steps In & Warmly Hugs Female Character!
-  setTimeout(() => {
-    triggerBoyHugGirlScene();
-    burstConfetti();
-    if (flash) flash.classList.add("active");
-  }, 800);
-
-  // Update headers gently
-  setTimeout(() => {
-    heroTitle.textContent = "ĐIỀU ƯỚC ĐÃ GỬI TỚI VÌ SAO ✨";
-    heroSubtitle.textContent = `"${wishText}"`;
-    heroSmall.textContent = "Cảm ơn vì đã cùng tạo nên khoảnh khắc tuyệt vời này 💖";
-  }, 2200);
 }
 
-// Wish History Modal UI & Deletion Features
+if (fortuneBtn) {
+  fortuneBtn.onclick = () => {
+    fortuneModal.classList.add("open");
+    fortuneModal.setAttribute("aria-hidden", "false");
+  };
+}
+if (fortuneClose) {
+  fortuneClose.onclick = () => {
+    fortuneModal.classList.remove("open");
+    fortuneModal.setAttribute("aria-hidden", "true");
+  };
+}
+
+
+// ----------------------------------------------------
+// 7. WISH HISTORY MODAL UI & MANAGEMENT
+// ----------------------------------------------------
 function updateWishListUI() {
   if (!wishListContainer) return;
   if (wishHistory.length === 0) {
-    wishListContainer.innerHTML = `<p class="empty-wishes">Chưa có điều ước nào được gửi. Hãy thực hiện điều ước đầu tiên nhé!</p>`;
+    wishListContainer.innerHTML = `<p class="empty-wishes">Chưa có điều ước nào được thả lên trời. Hãy viết ước nguyện đầu tiên nhé! 🏮</p>`;
     return;
   }
   wishListContainer.innerHTML = wishHistory.map((w, idx) => `
     <div class="wish-item">
-      <span class="wish-item-text">✨ "${w.text}"</span>
+      <span class="wish-item-text">🏮 "${w.text}"</span>
       <div class="wish-item-right">
         <span class="wish-item-time">${w.time}</span>
-        <button class="delete-single-wish" onclick="deleteSingleWish(${idx})" title="Xóa điều ước này">🗑️</button>
+        <button class="delete-single-wish" onclick="deleteWish(${idx})" title="Xóa">🗑️</button>
       </div>
     </div>
   `).join("");
 }
 
-window.deleteSingleWish = function(index) {
+window.deleteWish = function(index) {
   wishHistory.splice(index, 1);
-  localStorage.setItem("vipBirthdayWishes", JSON.stringify(wishHistory));
+  localStorage.setItem("thuyVyLunarBirthdayWishes", JSON.stringify(wishHistory));
   updateWishListUI();
   showToast("Đã xóa điều ước!");
 };
 
 if (clearAllWishesBtn) {
   clearAllWishesBtn.onclick = () => {
-    if (wishHistory.length === 0) return;
     wishHistory = [];
-    localStorage.setItem("vipBirthdayWishes", JSON.stringify([]));
+    localStorage.setItem("thuyVyLunarBirthdayWishes", JSON.stringify([]));
     updateWishListUI();
-    showToast("Đã xóa tất cả nhật ký điều ước! 🗑️");
+    showToast("Đã xóa tất cả nhật ký ước nguyện! 🗑️");
   };
 }
 
@@ -391,121 +515,102 @@ if (wishModalClose) {
     wishListModal.setAttribute("aria-hidden", "true");
   };
 }
-if (wishListModal) {
-  wishListModal.addEventListener("click", e => {
-    if (e.target === wishListModal) {
-      wishListModal.classList.remove("open");
-      wishListModal.setAttribute("aria-hidden", "true");
+
+
+// ----------------------------------------------------
+// 8. JADE RABBIT INTERACTIVE REACTION
+// ----------------------------------------------------
+const rabbitQuotes = [
+  "Cặp Thỏ Ngọc này là tượng trưng cho ox dành cho cucdang dù ở đâu ox cũng ở bên bx! 🐰💖🐰",
+  "Hai chú Thỏ Ngọc gửi trọn yêu thương và may mắn tới Cucdang! 🍡✨",
+  "Chúc Cucdang tuổi mới luôn đong đầy niềm vui và hạnh phúc! 🌸🌕",
+  "Tuổi 21 thật rực rỡ, vạn sự như ý nhé Cucdang! 🎉🐰"
+];
+
+if (rabbitContainer) {
+  rabbitContainer.onclick = () => {
+    const q = rabbitQuotes[Math.floor(Math.random() * rabbitQuotes.length)];
+    if (rabbitSpeech) {
+      rabbitSpeech.textContent = q;
+      rabbitSpeech.classList.add("show");
+      setTimeout(() => rabbitSpeech.classList.remove("show"), 3500);
     }
-  });
+    launchExplosion(window.innerWidth * 0.75, window.innerHeight * 0.25);
+    animateFireworks();
+  };
 }
 
-// Audio Player & Toggle
+
+// ----------------------------------------------------
+// 9. AUDIO & THEME TOGGLE & INTRO GATEWAY
+// ----------------------------------------------------
+if (musicBtn) {
+  musicBtn.classList.add("muted");
+}
+
 function playMusic() {
   audio.play().then(() => {
-    musicBtn.textContent = "🔊";
-    localStorage.setItem("birthdayMusic", "on");
+    musicBtn.classList.remove("muted");
+    musicBtn.classList.add("playing");
+    localStorage.setItem("thuyVyMusic", "on");
   }).catch(() => {
-    musicBtn.textContent = "🔇";
+    musicBtn.classList.remove("playing");
+    musicBtn.classList.add("muted");
   });
 }
 
 if (musicBtn) {
   musicBtn.onclick = () => {
-    if (audio.paused) playMusic();
-    else {
+    if (audio.paused) {
+      playMusic();
+    } else {
       audio.pause();
-      musicBtn.textContent = "🔇";
-      localStorage.setItem("birthdayMusic", "off");
+      musicBtn.classList.remove("playing");
+      musicBtn.classList.add("muted");
+      localStorage.setItem("thuyVyMusic", "off");
     }
   };
 }
 
-// Open Button (Intro -> Experience)
 if (openBtn) {
   openBtn.onclick = () => {
     intro.classList.add("hidden");
     experience.setAttribute("aria-hidden", "false");
-    if (localStorage.getItem("birthdayMusic") === "on") playMusic();
-    else playMusic();
+    playMusic();
+    triggerFireworksShow(3000);
   };
 }
 
-// Theme Toggle
 if (themeBtn) {
   themeBtn.onclick = () => {
-    experience.classList.toggle("light");
-    const isLight = experience.classList.contains("light");
+    experience.classList.toggle("light-theme");
+    const isLight = experience.classList.contains("light-theme");
     themeBtn.textContent = isLight ? "☀" : "☾";
-    localStorage.setItem("birthdayTheme", isLight ? "light" : "dark");
   };
-  if (localStorage.getItem("birthdayTheme") === "light") {
-    experience.classList.add("light");
-    themeBtn.textContent = "☀";
-  }
 }
 
-// Particle Canvas Background
-const particleCanvas = $("#particleCanvas");
-const pCtx = particleCanvas ? particleCanvas.getContext("2d") : null;
-let particles = [];
 
-function resizeParticles() {
-  if (!particleCanvas) return;
-  particleCanvas.width = window.innerWidth;
-  particleCanvas.height = window.innerHeight;
-  initParticles();
-}
-
-function initParticles() {
-  particles = Array.from({ length: Math.min(80, Math.floor(window.innerWidth / 14)) }, () => ({
-    x: Math.random() * window.innerWidth,
-    y: Math.random() * window.innerHeight,
-    r: Math.random() * 1.8 + 0.4,
-    v: Math.random() * 0.25 + 0.05,
-    a: Math.random() * 0.5 + 0.1
-  }));
-}
-
-function animateParticles() {
-  if (!pCtx) return;
-  pCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-  particles.forEach(p => {
-    p.y -= p.v;
-    if (p.y < -5) p.y = window.innerHeight + 5;
-    pCtx.beginPath();
-    pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-    pCtx.fillStyle = `rgba(255, 220, 255, ${p.a})`;
-    pCtx.fill();
-  });
-  requestAnimationFrame(animateParticles);
-}
-
-window.addEventListener("resize", resizeParticles);
-resizeParticles();
-animateParticles();
-
-// Interactive Pointer Sparkles
-let lastSparkleTime = 0;
+// ----------------------------------------------------
+// 10. CURSOR STARDUST PARTICLES
+// ----------------------------------------------------
+let lastSparkTime = 0;
 window.addEventListener("pointermove", e => {
   const now = performance.now();
-  if (now - lastSparkleTime < 50) return;
-  lastSparkleTime = now;
+  if (now - lastSparkTime < 45) return;
+  lastSparkTime = now;
 
-  const s = document.createElement("i");
-  s.textContent = "✦";
-  s.style.cssText = `position:fixed;z-index:90;pointer-events:none;left:${e.clientX}px;top:${e.clientY}px;color:#fff;font-size:${8+Math.random()*9}px;filter:drop-shadow(0 0 6px #ff7ebb);animation:cursorSpark .7s ease-out forwards`;
-  document.body.appendChild(s);
-  setTimeout(() => s.remove(), 700);
+  const spark = document.createElement("i");
+  spark.textContent = Math.random() > 0.5 ? "✦" : "✨";
+  spark.style.cssText = `position:fixed;z-index:100;pointer-events:none;left:${e.clientX}px;top:${e.clientY}px;color:#ffd56b;font-size:${8+Math.random()*8}px;filter:drop-shadow(0 0 6px #ffd56b);animation:cursorFade 0.8s ease-out forwards`;
+  document.body.appendChild(spark);
+  setTimeout(() => spark.remove(), 800);
 });
 
 const cursorStyle = document.createElement("style");
-cursorStyle.textContent = "@keyframes cursorSpark{to{transform:translate(${(Math.random()-0.5)*24}px,-30px) rotate(100deg) scale(0);opacity:0}}";
+cursorStyle.textContent = "@keyframes cursorFade{to{transform:translate(${(Math.random()-0.5)*20}px,-25px) rotate(90deg) scale(0);opacity:0}}";
 document.head.appendChild(cursorStyle);
 
-// Initialize Page Elements
-if (wishBtn) wishBtn.onclick = blowCandle;
-makeStars();
-makeBalloons();
+
+// Initialize Page
 makeMemories();
 updateWishListUI();
