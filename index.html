@@ -3,376 +3,193 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0a0c1b">
-  <title>Chúc Mừng Sinh Nhật CucDang - 18/09/2005 🌕✨</title>
-  <meta name="description" content="Trang web chúc mừng sinh nhật phong cách Trăng Rằm dành riêng cho Cucdang (18-09-2005)">
-  
-  <!-- Fonts -->
+  <meta name="theme-color" content="#0c0a17">
+  <title>Chúc Mừng Sinh Nhật Cucdang 💖</title>
+  <meta name="description" content="Món quà sinh nhật tuổi 21 lãng mạn dành riêng cho Ngô Nguyễn Thúy Vy (Cucdang)">
+
+  <!-- Google Fonts: Playfair Display, Cormorant Garamond, Dancing Script, Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Playfair+Display:ital,wght@0,600;0,700;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- Dynamic Canvases -->
-  <canvas id="fireworksCanvas"></canvas>
+
+  <!-- Ambient Sky Canvases -->
   <canvas id="starfieldCanvas"></canvas>
   <canvas id="lanternCanvas"></canvas>
+  <canvas id="fireworksCanvas"></canvas>
 
-  <!-- Lunar Intro Screen (Cổng Mở Đêm Trăng Rằm) -->
-  <div class="intro" id="intro">
-    <div class="intro-bg-moon"></div>
-    <div class="intro-clouds"></div>
-    
+  <!-- ================= ACT 1: ROMANTIC PRELUDE (Thiệp Mở Đầu) ================= -->
+  <section class="intro-screen" id="introScreen">
+    <div class="intro-halo"></div>
     <div class="intro-card">
-      <div class="lunar-emblem">
-        <div class="emblem-ring"></div>
-        <div class="emblem-icon">🌕</div>
+      <div class="envelope-seal">
+        <span class="seal-icon">💌</span>
+        <div class="seal-pulse"></div>
       </div>
+      <p class="intro-eyebrow">DÀNH RIÊNG • 18.09.2005</p>
+      <h1 class="intro-name">Ngô Nguyễn Thúy Vy</h1>
       
-      <p class="lunar-eyebrow">✨ CHÚC MỪNG SINH NHẬT CUCDANG ✨</p>
-      <h1  class="intro-title">Ngô Nguyễn Thúy Vy</h1>
-      <p class="intro-date">✦18 - 09 - 2005 ✦</p>
-      
-      <button class="lunar-btn" id="openBtn">
-        <span class="btn-sparkle-left">✨</span>
-        <span>Thắp Sáng Đêm Trăng Rằm</span>
-        <span class="btn-sparkle-right">🌕</span>
+      <button class="open-gift-btn" id="openGiftBtn">
+        <span>Chúc Mừng Sinh Nhật</span>
+        <span class="btn-arrow">💖</span>
       </button>
     </div>
-  </div>
+  </section>
 
-  <!-- Main Lunar Experience Area -->
-  <main class="experience" id="experience" aria-hidden="true">
-    
-    <!-- Background Celestial Elements & Dynamic Agents -->
-    <div class="celestial-sky">
-      <!-- Glowing Full Moon with Surface Details & Parallax -->
-      <div class="moon-wrap" id="moonWrap">
-        <div class="moon-glow"></div>
-        <div class="moon-body" id="moonBody">
-          <div class="crater c1"></div>
-          <div class="crater c2"></div>
-          <div class="crater c3"></div>
-          <div class="crater c4"></div>
-        </div>
-      </div>
+  <!-- ================= ACT 2: MAIN BIRTHDAY SANCTUARY ================= -->
+  <main class="main-sanctuary" id="mainSanctuary" aria-hidden="true">
 
-      <!-- Animated Pair of Jade Rabbits (Cặp Thỏ Ngọc Đêm Trăng) -->
-      <div class="rabbit-container" id="rabbitContainer" title="Cặp Thỏ Ngọc ước nguyện cùng Cucdang!">
-        <svg class="rabbit-svg" viewBox="0 0 240 180" width="200" height="150">
-          <defs>
-            <!-- Boy Rabbit Gradients -->
-            <linearGradient id="boyBody" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#ffffff"/>
-              <stop offset="100%" stop-color="#f0f3ff"/>
-            </linearGradient>
-            <!-- Girl Rabbit Gradients -->
-            <linearGradient id="girlBody" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#fff0f5"/>
-              <stop offset="100%" stop-color="#ffd6e8"/>
-            </linearGradient>
-            <radialGradient id="rabbitBlush" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#ff477e" stop-opacity="0.85"/>
-              <stop offset="100%" stop-color="#ff477e" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-
-          <!-- Floating Heart Sparkles -->
-          <g class="rabbit-sparkles">
-            <text x="110" y="25" fill="#ff477e" font-size="16">💖</text>
-            <text x="125" y="45" fill="#ffd56b" font-size="14">✨</text>
-          </g>
-          
-          <!-- LEFT RABBIT (Boy Rabbit - White) -->
-          <g class="boy-rabbit">
-            <!-- Ears -->
-            <g class="ears-left">
-              <ellipse cx="60" cy="42" rx="10" ry="34" fill="url(#boyBody)" transform="rotate(-15 60 42)"/>
-              <ellipse cx="60" cy="44" rx="5" ry="24" fill="#ffb8d1" transform="rotate(-15 60 42)"/>
-              
-              <ellipse cx="92" cy="42" rx="10" ry="34" fill="url(#boyBody)" transform="rotate(8 92 42)"/>
-              <ellipse cx="92" cy="44" rx="5" ry="24" fill="#ffb8d1" transform="rotate(8 92 42)"/>
-            </g>
-            <!-- Head & Face -->
-            <ellipse cx="76" cy="86" rx="32" ry="29" fill="url(#boyBody)"/>
-            <circle cx="56" cy="94" r="7" fill="url(#rabbitBlush)"/>
-            <circle cx="96" cy="94" r="7" fill="url(#rabbitBlush)"/>
-            <!-- Eyes (Happy Closed ^ ^) -->
-            <path d="M 62,84 Q 68,77 74,84" stroke="#2b1b40" stroke-width="3" fill="none" stroke-linecap="round"/>
-            <path d="M 78,84 Q 84,77 90,84" stroke="#2b1b40" stroke-width="3" fill="none" stroke-linecap="round"/>
-            <!-- Nose & Smile -->
-            <polygon points="75,90 79,90 77,93" fill="#ff477e"/>
-            <path d="M 73,95 Q 77,99 81,95" stroke="#ff477e" stroke-width="2" fill="none" stroke-linecap="round"/>
-            <!-- Body -->
-            <ellipse cx="76" cy="132" rx="26" ry="25" fill="url(#boyBody)"/>
-          </g>
-
-          <!-- RIGHT RABBIT (Girl Rabbit - Soft Pink & Flower) -->
-          <g class="girl-rabbit">
-            <!-- Ears -->
-            <g class="ears-right">
-              <ellipse cx="148" cy="42" rx="10" ry="34" fill="url(#girlBody)" transform="rotate(-8 148 42)"/>
-              <ellipse cx="148" cy="44" rx="5" ry="24" fill="#ff8cb9" transform="rotate(-8 148 42)"/>
-              
-              <ellipse cx="180" cy="42" rx="10" ry="34" fill="url(#girlBody)" transform="rotate(15 180 42)"/>
-              <ellipse cx="180" cy="44" rx="5" ry="24" fill="#ff8cb9" transform="rotate(15 180 42)"/>
-            </g>
-            <!-- Cute Pink Bow/Flower on Ear -->
-            <circle cx="140" cy="56" r="6" fill="#ff477e"/>
-            <circle cx="134" cy="56" r="4" fill="#ff8cb9"/>
-            <circle cx="146" cy="56" r="4" fill="#ff8cb9"/>
-            <circle cx="140" cy="56" r="2" fill="#ffffff"/>
-
-            <!-- Head & Face -->
-            <ellipse cx="164" cy="86" rx="32" ry="29" fill="url(#girlBody)"/>
-            <circle cx="144" cy="94" r="7" fill="url(#rabbitBlush)"/>
-            <circle cx="184" cy="94" r="7" fill="url(#rabbitBlush)"/>
-            <!-- Eyes (Winking / Cute Happy) -->
-            <path d="M 150,84 Q 156,77 162,84" stroke="#2b1b40" stroke-width="3" fill="none" stroke-linecap="round"/>
-            <circle cx="174" cy="83" r="3.5" fill="#2b1b40"/>
-            <!-- Nose & Smile -->
-            <polygon points="163,90 167,90 165,93" fill="#ff477e"/>
-            <path d="M 161,95 Q 165,99 169,95" stroke="#ff477e" stroke-width="2" fill="none" stroke-linecap="round"/>
-            <!-- Body -->
-            <ellipse cx="164" cy="132" rx="26" ry="25" fill="url(#girlBody)"/>
-          </g>
-
-          <!-- Shared Glowing Lotus Heart Lamp held together in center -->
-          <g class="shared-lotus-lamp">
-            <path d="M 100,138 Q 120,118 140,138 Q 120,158 100,138 Z" fill="#ffaec9"/>
-            <circle cx="120" cy="138" r="6" fill="#fff7b0"/>
-            <circle cx="120" cy="138" r="14" fill="#ffe259" opacity="0.45"/>
-          </g>
-        </svg>
-
-        <div class="rabbit-speech" id="rabbitSpeech">Ox thương bx nhiều lắm 🐰💖🐰</div>
-      </div>
-
-      <!-- Drifting Clouds -->
-      <div class="cloud cloud-1"></div>
-      <div class="cloud cloud-2"></div>
-      <div class="cloud cloud-3"></div>
-
-      <!-- Floating Lotus Petals Container -->
-      <div class="lotus-petals" id="lotusPetals"></div>
-    </div>
-
-    <!-- Navigation Header -->
+    <!-- Subtle Floating Top Bar -->
     <header class="topbar">
       <div class="brand">
-        <span class="brand-badge">🌕 BX IU</span>
-        <span class="brand-text">HAPPY BIRTHDAY</span>
+        <span class="brand-heart">💖</span>
+        <span class="brand-title">Cucdang's Birthday</span>
       </div>
 
-      <div class="top-actions">
-        <button class="icon-btn" id="fortuneBtn" title="Gieo Quẻ Trăng Rằm">🔮</button>
-        <button class="icon-btn" id="wishListBtn" title="Nhật ký điều ước">📜</button>
-        <button class="icon-btn" id="musicBtn" title="Âm Nhạc Đêm Trăng">
-          <span class="music-icon">🎵</span>
-          <div class="eq-bar-wrap">
-            <span class="eq-b b1"></span><span class="eq-b b2"></span><span class="eq-b b3"></span>
+      <div class="topbar-actions">
+        <!-- Mini Music Player -->
+        <button class="music-toggle-btn" id="musicToggleBtn" title="Bật / Tắt Nhạc">
+          <div class="music-disc">
+            <span>🎵</span>
+          </div>
+          <div class="music-waves">
+            <i></i><i></i><i></i>
           </div>
         </button>
-        <button class="icon-btn" id="themeBtn" title="Đổi Giao Diện">☾</button>
       </div>
     </header>
 
-    <!-- Main Hero Section -->
-    <section class="hero" id="heroSection">
-      <div class="hero-header">
-        <p class="lunar-tag">✨ 18 - 09 - 2005 ✦ TUỔI TRĂNG TRÒN ✨</p>
-        <h1 class="hero-name" id="heroName">Ngô Nguyễn Thúy Vy</h1>
-        <p class="hero-quote" id="heroQuote">
-          "Chúc Cucdang tuổi 21 tỏa sáng rạng rỡ như ánh trăng rằm, luôn đong đầy niềm vui và hạnh phúc!"
-        </p>
-        <div class="age-badge">
-          <span>🎂 Chào Tuổi 21 Rực Rỡ 💖</span>
-        </div>
+    <!-- Section 1: Hero & Glowing Birthday Cake -->
+    <section class="hero-section">
+      <div class="hero-badge">
+        <span class="sparkle">✦</span>
+        <span>CHÀO ĐÓN TUỔI 21 RỰC RỠ</span>
+        <span class="sparkle">✦</span>
       </div>
 
-      <!-- Interactive Wish Stage: Lunar Cake & Floating Sky Lantern Ceremony -->
-      <div class="wish-stage" id="wishStage">
-        <!-- Orbiting Memory Cards Container -->
-        <div class="memory-orbit-wrap">
-          <div class="orbit-circle orbit-1"></div>
-          <div class="orbit-circle orbit-2"></div>
-          <div class="memory-orbit" id="memoryOrbit"></div>
-        </div>
+      <h1 class="hero-title">Happy Birthday, Cucdang!</h1>
+      <p class="hero-date">Ngô Nguyễn Thúy Vy • 18 - 09 - 2005</p>
+      
+      <p class="hero-message" id="heroMessage">
+        "Chúc em tuổi 21 luôn rạng ngời hạnh phúc, xinh đẹp và yêu thương ox mỗi ngày."
+      </p>
 
-        <!-- Lunar Stage Centerpiece: Cake & Wishes -->
-        <div class="stage-center">
-          
-          <!-- Multi-tier Moon Birthday Cake -->
-          <div class="lunar-cake-wrap" id="cakeWrap">
-            <div class="cake-halo"></div>
-
-            <div class="cake" id="cake">
-              <!-- Single Grand Center Candle -->
-              <div class="candles single-candle-wrap" id="candles">
-                <div class="candle single-candle">
-                  <span class="candle-badge">21</span>
-                  <i class="flame"></i>
-                  <span class="wick"></span>
-                </div>
-              </div>
-
-              <!-- Top Tier: Crescent & Stars Decor -->
-              <div class="tier tier-top">
-                <div class="lunar-icing"></div>
-                <div class="tier-decor-left">🌙</div>
-                <div class="tier-decor-right">✨</div>
-              </div>
-
-              <!-- Mid Tier: Pearl Beads & Golden Ribbons -->
-              <div class="tier tier-mid">
-                <div class="lunar-icing"></div>
-                <div class="gold-pattern">✦ ✦ ✦</div>
-              </div>
-
-              <!-- Bottom Tier: Celestial Lotus Motifs -->
-              <div class="tier tier-bottom">
-                <div class="lunar-icing"></div>
-                <div class="lotus-motif">🪷 🪷 🪷</div>
-              </div>
-
-              <!-- Silver Glowing Plate -->
-              <div class="plate"></div>
-            </div>
-
-            <!-- Candle Smoke Effect -->
-            <div class="smoke" id="smoke"></div>
+      <!-- Centerpiece: Realistic Romantic Interactive Cake -->
+      <div class="cake-container" id="cakeInteractive" title="Chạm vào nến để thổi tắt hoặc thắp lại ✨">
+        <div class="cake-glow-halo"></div>
+        <div class="cake" id="cakeElement">
+          <!-- Candle with realistic flame -->
+          <div class="candle-wrapper" id="candleWrapper">
+            <div class="candle-number">21</div>
+            <div class="candle-body"></div>
+            <div class="candle-wick"></div>
+            <div class="flame" id="candleFlame"></div>
+            <div class="smoke" id="candleSmoke"></div>
           </div>
 
+          <!-- Cake Tiers with Soft Cream Gradient -->
+          <div class="cake-tier tier-top">
+            <div class="frosting-drip"></div>
+            <div class="tier-heart">💖</div>
+          </div>
+          <div class="cake-tier tier-mid">
+            <div class="frosting-drip"></div>
+            <div class="tier-pearls">✦ ✦ ✦</div>
+          </div>
+          <div class="cake-tier tier-bottom">
+            <div class="frosting-drip"></div>
+            <div class="tier-gold-ribbon"></div>
+          </div>
+          <div class="cake-plate"></div>
         </div>
       </div>
 
-      <!-- Interactive Wish Input & Floating Sky Lantern Controls -->
-      <div class="wish-controls" id="wishControls">
-        <div class="input-card">
-          <div class="input-prefix">🏮</div>
-          <input type="text" id="customWishInput" placeholder="Viết điều ước đêm trăng gửi đến Cucdang..." maxlength="120" autocomplete="off">
-          <button class="clear-input-btn" id="clearWishBtn" title="Xóa">✕</button>
-        </div>
-
-        <button class="lunar-primary-btn" id="wishBtn">
-          <span class="btn-icon">🏮</span>
-          <span class="btn-text">Thổi Nến và Thả Đèn Trời Ước Nguyện</span>
-          <span class="btn-icon">✨</span>
-        </button>
-        
-        <p class="wish-hint">Nhập điều ước và bấm nút để thả Đèn Trời bay cao lên Hằng Nga ✨</p>
-      </div>
-
+      <!-- Subtle hint text under cake -->
+      <p class="cake-touch-hint" id="cakeTouchHint">✨ Chạm nhẹ vào ngọn nến để thổi tắt ✨</p>
     </section>
 
-    <!-- Fortune Cards Modal (Gieo Quẻ Trăng Rằm) -->
-    <div class="modal" id="fortuneModal" aria-hidden="true">
-      <div class="modal-card fortune-card-modal">
-        <button class="modal-close" id="fortuneClose">×</button>
-        <h2 class="modal-title">🔮 Quẻ Nguyện Ước Trăng Rằm 🔮</h2>
-        <p class="modal-subtitle">Dành riêng cho Cucdang trong tuổi 21. Hãy chọn 1 lá quẻ may mắn!</p>
+    <!-- Section 2: Romantic Memories Showcase (Dòng Kỷ Niệm Tình Yêu) -->
+    <section class="memories-section">
+      <div class="section-header">
+        <p class="section-tag">🌸KHOẢNH KHẮC NGỌT NGÀO🌸</p>
+        <p class="section-sub">Mỗi khoảnh khắc bên nhau đều là những ký ức vô giá và đáng trân quý nhất.</p>
+      </div>
+
+      <!-- Clean Gallery Carousel -->
+      <div class="gallery-wrapper">
+        <button class="carousel-nav-btn prev-btn" id="galleryPrevBtn" aria-label="Ảnh trước">‹</button>
         
-        <div class="fortune-cards-grid" id="fortuneGrid">
-          <div class="f-card" data-index="0">
-            <div class="f-card-inner">
-              <div class="f-card-front">
-                <div class="f-symbol">🪷</div>
-                <span>Thỏ Ngọc</span>
-              </div>
-              <div class="f-card-back">
-                <h3>🌸 Nhan Sắc và Yêu Thương</h3>
-                <p>Nhan sắc rạng rỡ như Hằng Nga, luôn được mọi người yêu thương, che chở và trân trọng!</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="f-card" data-index="1">
-            <div class="f-card-inner">
-              <div class="f-card-front">
-                <div class="f-symbol">🌕</div>
-                <span>Trăng Rằm</span>
-              </div>
-              <div class="f-card-back">
-                <h3>✨ Vạn Sự Tròn Đầy</h3>
-                <p>Mọi dự định, ước mơ trong tuổi 21 đều thành công viên mãn như ánh trăng tròn!</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="f-card" data-index="2">
-            <div class="f-card-inner">
-              <div class="f-card-front">
-                <div class="f-symbol">💫</div>
-                <span>Sao Băng</span>
-              </div>
-              <div class="f-card-back">
-                <h3>💎 May Mắn & Tài Lộc</h3>
-                <p>Cơ hội rực rỡ gõ cửa, tài lộc hanh thông và có nhiều chuyến đi thật tuyệt vời!</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="f-card" data-index="3">
-            <div class="f-card-inner">
-              <div class="f-card-front">
-                <div class="f-symbol">🏮</div>
-                <span>Hoa Đăng</span>
-              </div>
-              <div class="f-card-back">
-                <h3>💖 Bình An & Hạnh Phúc</h3>
-                <p>Tâm hồn luôn an yên, mỗi ngày đều ngập tràn nụ cười rạng rỡ và niềm vui trọn vẹn!</p>
-              </div>
-            </div>
-          </div>
+        <div class="gallery-track" id="galleryTrack">
+          <!-- Dynamically populated memory cards -->
         </div>
 
-        <p class="fortune-result-text" id="fortuneResultText"></p>
+        <button class="carousel-nav-btn next-btn" id="galleryNextBtn" aria-label="Ảnh kế tiếp">›</button>
       </div>
-    </div>
 
-    <!-- Wish History Modal (Nhật Ký Đèn Trời) -->
-    <div class="modal" id="wishListModal" aria-hidden="true">
-      <div class="modal-card wish-modal-card">
-        <button class="modal-close" id="wishModalClose">×</button>
-        <div class="modal-header-row">
-          <h3>📜 Nhật Ký Đèn Trời Ước Nguyện</h3>
-          <button class="clear-all-wishes-btn" id="clearAllWishesBtn">
-            <span>🗑️ Xóa Tất Cả</span>
-          </button>
+      <div class="gallery-indicators" id="galleryIndicators"></div>
+    </section>
+
+    <!-- Section 3: Heartfelt Love Letter (Bức Thư Tình Yêu) -->
+    <section class="letter-section">
+      <div class="letter-card">
+        <div class="letter-stamp">
+          <span>💌</span>
+          <p>OX YÊU BX</p>
         </div>
-        <div class="wish-list-container" id="wishListContainer">
-          <p class="empty-wishes">Chưa có điều ước nào được thả lên trời. Hãy viết ước nguyện đầu tiên nhé! 🏮</p>
+        <h2 class="letter-heading">Gửi Bx Cucdang Của Ox... 💖</h2>
+        
+        <div class="letter-body">
+          <p>
+            Chúc mừng sinh nhật bx người mà ox thương yêu nhất! 
+          </p>
+          <p>
+            Cảm ơn bx đã đến bên ox, mang lại cho ox những nụ cười, niềm vui và sự ấm áp vô bờ bến. 
+            Ở tuổi 21 này, ox chỉ mong bx luôn được bình an, luôn mỉm cười thật tươi, việc gì cũng thành công, may mắn 
+            và lúc nào cũng cảm nhận được trọn vẹn tình yêu mà ox dành cho bx.
+          </p>
+          <p>
+            Dù phía trước có thế nào, ox vẫn luôn ở đây bên cạnh, yêu thương, che chở và cùng em bước qua mọi chặng đường. 
+            Chúc bx có một ngày sinh nhật thật vui vẻ và hạnh phúc nhất!, ráng thực tập xong về đây ox bù cho🎂🥰
+          </p>
+        </div>
+
+        <div class="letter-footer">
+          <p class="letter-signature">Yêu Cucdang! 💕</p>
+          <span class="letter-date">18 . 09 . 2005 ✦ 18 . 09 . 2026</span>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Memory Lightbox Gallery Modal -->
-    <div class="modal" id="modal" aria-hidden="true">
-      <button class="modal-close" id="modalClose">×</button>
-      <button class="modal-nav prev" id="prevBtn">‹</button>
-      <div class="modal-content">
-        <div class="modal-image-frame">
-          <img id="modalImage" src="" alt="Kỷ niệm cho Cucdang">
-        </div>
-        <h3 id="modalCaption"></h3>
-      </div>
-      <button class="modal-nav next" id="nextBtn">›</button>
-    </div>
+    <!-- Footer Note -->
+    <footer class="footer">
+      <p>Made with all my heart for <strong>Ngô Nguyễn Thúy Vy</strong> • Happy 21st Birthday 💖</p>
+    </footer>
 
   </main>
 
-  <!-- Interactive Floating Toast & Notification -->
-  <div class="toast" id="toast">
-    <span class="toast-icon">🏮</span>
-    <span class="toast-message" id="toastMessage">Điều ước của Cucdang đã được thả bay lên Hằng Nga! ✨</span>
+  <!-- Photo Lightbox Modal -->
+  <div class="lightbox-modal" id="lightboxModal" aria-hidden="true">
+    <div class="lightbox-backdrop" id="lightboxBackdrop"></div>
+    <div class="lightbox-container">
+      <button class="lightbox-close" id="lightboxClose" aria-label="Đóng">✕</button>
+      <div class="lightbox-content">
+        <img src="" alt="Kỷ niệm Cucdang" id="lightboxImg">
+        <p class="lightbox-caption" id="lightboxCaption"></p>
+      </div>
+    </div>
   </div>
 
-  <div class="flash" id="flash"></div>
+  <!-- Toast Notification -->
+  <div class="romantic-toast" id="romanticToast">
+    <span class="toast-emoji">🎂</span>
+    <span class="toast-text" id="toastText">Điều ước của bx đã bay lên trời sao! ✨</span>
+  </div>
 
-  <!-- Audio Player -->
-  <audio id="birthdayAudio" loop preload="none">
+  <!-- Audio Background Player -->
+  <audio id="birthdayAudio" loop preload="auto">
     <source src="assets/music/birthday.mp3" type="audio/mpeg">
   </audio>
 
